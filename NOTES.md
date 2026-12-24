@@ -9,11 +9,11 @@ The agent did not get the core fixes wrong, but I had to watch it on judgment ca
 - **A warning instead of an error for unknown settings keys.** The agent made unknown keys in `settings.cfg` print a warning. It does not fail the run, so a typo can still scroll past. That is a choice, not the only right answer.
 
 ## What I checked before I accepted its work
-- I ran `pytest` before any change (3 failed) and after the fixes (4 passed, including the new missing-reading test).
-- I ran `python verify.py` before and after. It started at 2 of 11 and ended at all PASS once the analysis and these notes were done.
+- I checked `pytest` before any change (3 failed) and after the fixes (4 passed, including the new missing-reading test).
+- I checked `python verify.py` before and after. It started at 2 of 11 and ended at all PASS once the analysis and these notes were done.
 - The 15000 km interval and the 80 percent threshold are unchanged: `verify.py` checks both the constants in `km_wachter.py` and the values read from `settings.cfg`, and `settings.cfg` was never edited.
 - 14,900 of 15,000 km now reads 99.3% and is flagged. A car with no reading is not flagged.
-- I ran the nightly report on `fleet_sample.json` and saw the output. The 109% average comes from VOS-1902: 31,200 km on the odometer with a last service at 0 km, so it is genuinely over 200% worn.
+- I checked the nightly report on `fleet_sample.json` and saw the output. The 109% average comes from VOS-1902: 31,200 km on the odometer with a last service at 0 km, so it is genuinely over 200% worn.
 
 ## What the data actually said
 In `fleet_history.csv` (120 cars, 26 broke down), total mileage and age do not separate the groups at all. Both groups average about 53,000 km and about 5.9 years, and the correlations with breakdown are 0.00 and -0.00. The factors that do separate them are `km_since_service` (correlation 0.40), `avg_daily_km` (0.25) and `load_factor` (0.22). So cars that are overdue for a service, driven hard and heavily loaded break down, not "old, high-mileage" cars. The risk score in `analyze.py` uses only those three. It gives cars that broke down an average of 71.5 out of 100 against 45.0 for the others, which is a sanity check on the same data it was built from, not a test on new cars.
